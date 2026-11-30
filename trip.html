@@ -94,10 +94,11 @@
   .bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);
           backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);
           padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-  .bottom .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .bottom .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:.8fr 1fr 1fr;gap:8px}
   .bottom a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
             border-radius:14px;text-decoration:none;font-weight:800;font-size:.95rem}
   .bottom .ghost{background:var(--sky);color:var(--navy)}
+  .bottom .seat{background:var(--orange);color:#fff}
   .bottom .main{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff}
 
   /* 海報燈箱 */
@@ -171,6 +172,7 @@
           </ul>
           <div class="addr"><span>📍 桃園市蘆竹區南崁路一段112號6樓</span>
             <a class="nav" data-q="島語 桃園台茂店 桃園市蘆竹區南崁路一段112號">導航</a></div>
+          <a class="selfway" href="seat.html">🍽️ 座位查詢（查我的桌號） ›</a>
           <a class="selfway" href="way.html#taimall">🧭 自行前往台茂交通方式 ›</a>
         </div>
       </div>
@@ -208,6 +210,7 @@
       <li>⏰ 請準時集合，攜帶好心情，一起開心出遊！</li>
       <li>🚌 搭乘 A 車或 B 車，請先到「<a href="bus.html">我的車次</a>」查詢。</li>
       <li>🐟 Xpark 參觀至 13:45，請準時回到車上。</li>
+      <li>🍽️ 島語下午茶座位，請到「<a href="seat.html">座位查詢</a>」輸入名字查桌號。</li>
       <li>☕ 下午茶 17:00 結束，請於 17:00 集合上車返回新竹。</li>
     </ul>
   </section>
@@ -218,7 +221,8 @@
 
 <div class="bottom"><div class="in">
   <a class="ghost" href="#schedule">🗓️ 行程</a>
-  <a class="main" href="bus.html">🚌 查詢我的車次</a>
+  <a class="seat" href="seat.html">🍽️ 座位查詢</a>
+  <a class="main" href="bus.html">🚌 我的車次</a>
 </div></div>
 
 <script>
