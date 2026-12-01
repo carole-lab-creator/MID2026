@@ -51,7 +51,7 @@
   .list{margin:10px 14px 0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
   .sec{padding:7px 14px;font-size:.78rem;font-weight:800;color:var(--muted);background:#f6f8fa;border-top:1px solid var(--line)}
   .sec:first-child{border-top:0}
-  .p{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;font:inherit;text-align:left;
+  .p{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;font:inherit;text-align:left;user-select:none;
      padding:12px 14px;border-top:1px solid var(--line);min-height:60px;cursor:pointer;color:inherit}
   .box{flex:none;width:30px;height:30px;border-radius:9px;border:2.5px solid #b8c4d0;display:grid;place-items:center;
        color:#fff;font-weight:900;font-size:1.1rem;transition:all .15s}
@@ -68,6 +68,17 @@
   .p.on .t{display:block}
   .p.on .pax{background:#cfeadc;color:var(--ok)}
   .hideDone .p.on{display:none}
+  .tel{display:none;align-self:flex-start;margin-top:5px;background:#e8f1fb;color:var(--navy);font-weight:800;
+       font-size:.9rem;text-decoration:none;border-radius:10px;padding:5px 10px}
+  .hideDone .p:not(.on) .tel{display:inline-block}
+  .p .l{display:flex;flex-direction:column;align-items:flex-start}
+  .lock{margin:10px 14px 0;background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .lock[hidden]{display:none}
+  .lock p{margin:0 0 8px;font-size:.85rem;font-weight:700;color:var(--navy)}
+  .lock .f{display:flex;gap:8px}
+  .lock input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;outline:none}
+  .lock button{border:0;background:var(--navy);color:#fff;font:inherit;font-weight:800;border-radius:10px;padding:0 16px}
+  .lock .msg{font-size:.8rem;color:#b42318;margin-top:6px;min-height:1em}
   .excl{margin:12px 14px 0;font-size:.8rem;color:var(--muted);background:#fff;border-radius:12px;padding:10px 12px}
   .excl b{color:var(--ink)}
   .err{margin:20px 14px;background:#fff;border-radius:14px;padding:16px;color:#b42318;font-weight:600}
@@ -103,7 +114,13 @@
   <div class="tools">
     <label><input type="checkbox" id="hideDone"> 只顯示未到</label>
   </div>
-  <p class="hint">點一下名字＝已上車，再點一次取消。勾選紀錄只存在這支手機。</p>
+  <div class="lock" id="lock" hidden>
+    <p>🔒 輸入領隊密碼，即可在未到名單顯示電話</p>
+    <div class="f"><input id="pw" type="password" autocomplete="off" autocapitalize="off" placeholder="領隊密碼">
+      <button id="unlock">解鎖</button></div>
+    <div class="msg" id="pwMsg"></div>
+  </div>
+  <p class="hint">點一下名字＝已上車，再點一次取消。勾選「只顯示未到」可看到未到者電話（點電話可直接撥打）。勾選紀錄只存在這支手機。</p>
 
   <div class="list" id="list"></div>
   <div class="excl" id="excl" hidden></div>
@@ -154,10 +171,11 @@ function render(){
     if(x.type!==lastType){ html += `<div class="sec">${x.type==="m"?"車上名單":"Xpark 上車（往台茂）"}</div>`; lastType = x.type; }
     const n = x.r[0], on = st[n];
     const note = x.r[2] ? `<span class="chip ${x.r[2].includes("回程")?"noreturn":"join"}">${esc(x.r[2])}</span>` : "";
-    html += `<button class="p ${on?"on":""}" data-n="${esc(n)}">
+    const ph = PHONES[n];
+    html += `<div class="p ${on?"on":""}" data-n="${esc(n)}" role="button" tabindex="0">
       <span class="box"></span>
-      <span class="l"><span class="n">${esc(n)}</span>${note}<span class="t">${on?"✓ "+hhmm(on)+" 上車":""}</span></span>
-      <span class="pax">${x.r[1]} 人</span></button>`;
+      <span class="l"><span><span class="n">${esc(n)}</span>${note}</span><span class="t">${on?"✓ "+hhmm(on)+" 上車":""}</span>${ph?`<a class="tel" href="tel:${ph}">📞 ${fmtPh(ph)}</a>`:""}</span>
+      <span class="pax">${x.r[1]} 人</span></div>`;
   });
   $("list").innerHTML = html;
   $("list").classList.toggle("hideDone", $("hideDone").checked);
@@ -167,6 +185,7 @@ function render(){
     ex.innerHTML = `本階段<b>不需點名</b>：` + excluded.map(r=>`${esc(r[0])}（${r[1]}人${r[2]?"・"+esc(r[2]):""}）`).join("、");
   } else ex.hidden = true;
   count(list, st);
+  lockUI();
 }
 
 function count(list, st){
@@ -181,6 +200,7 @@ function count(list, st){
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-b]"); if(b){ bus = b.dataset.b; render(); return; }
   const s = e.target.closest("[data-s]"); if(s){ stage = s.dataset.s; render(); return; }
+  if(e.target.closest("a.tel")) return;
   const p = e.target.closest(".p");
   if(p){
     const st = load(), n = p.dataset.n;
@@ -192,7 +212,36 @@ document.addEventListener("click", e=>{
     count(roster().list, st);
   }
 });
-$("hideDone").onchange = () => $("list").classList.toggle("hideDone", $("hideDone").checked);
+$("hideDone").onchange = () => { $("list").classList.toggle("hideDone", $("hideDone").checked); lockUI(); };
+
+/* ===== 電話（加密，需領隊密碼解鎖） ===== */
+const SECRET = {"s":"E5JMJroNr6xRl4dZXLj6wQ==","i":"+ZnV2kK/yYZn5nrx","c":"XK2eUIltp3whjAWT55vL3BW3pLipVwWBkXOtiKSbmFHjfhsbzBs+iDYmE9K1FEA9mB5MRizggDaY1xkX8muRacYAA0AWKbXah8io5PxzTbX+kcCdA4G/KPnKfctEZ9L61iNzuRXCS9NYNFY3h5g0qgxCQZ4Wp5qa30iFHy4i3fFQ8PabdOrKYetmPv9ceSq1PLl30EUhjRR9kUkoFHL6DiPp8Y2keLnN91rpV1yqDPKrWp+cjAYjv/SQVIUPH5Av9RLxNBU/0w4/Aip2anoL3DC8qhWEd9vaJLpronxa+BnmkSe5X0uJX1eZ148I+1QBVO9NvEjqsEMY5/ZKgnnX9XnpyA22cTHcbYKh/P8t4ip8U2Q2tZR5sDg3MvtU2mEeriugjqaoLNAX/3dOumJmOwEGhz67mgXD0K8JwnCzsJk2KrBced2r4sU1t0dtF7kbwMVi2Q7zc3AtsMr88V23mFYeCCTP4+41QgNJTkaS8WDL0ABZPsgRmkREzUzcjVLS05faH4V46kI1oUDazCaeQfbEFLO5OKrvdvsmFeUcmV4jZm8p1Jhuossy0xRh5dXcj9dVrDFcfvLswJpgiySPjlv7H6+IEYIMuDRVyNwM4bra0IWVGWuZUwU5uCtVsrIWL29dLFv3sJrDyJI3q3NgeTXh5Nlw5SLLNQLGkmCFFCPpsIhNkY+Y/xfSa18isL87nPAFIa/TPiR86Nl9a/T+UrbDqLFojYaizirEC52A5YND+WdZib/1jJZuv84Ub7z7LXOOB6gHcl9lZ9QF8PtGOzBBU2eKgu9PN+fvPVX19PNdaeYpvkuXeJv67du9QaQOy2ix5vikEKMJJKKFQLV1PbHv/6oQhHbRZ15Zihx5joVNSZR59b4QYx6xBb/jH2g+5WLHOoidw050pHpVNq5HYR/8+6LM0bD/N2w5G+yMo4G1fObIx05U7l5Mi468GcgxJfe8jY9xVsHGLFPKQ7kf1RNQ5MRpHJLZ6EnIjTWSb3axnfrFW5lkIqTrSYxDL4qMmKAVhq6j1gPmleIs1x2116bP9eR+uwZOcxkFG3z7dXXdR2+jO9AoKbqbqWZdrceZEUBJHvhCcRsMc8t31kzvotG53ZPp/nWfLwTPFF5o8OyfMuEa3gRTEXIi4HS4Zfnj3mvjtMGgliNfTOJF1G0L16VAZIeTrq0VY0e2p2DRx/jJpT0VhxrEFBh167QNUgNNcroEtuUie2sFymxH7+Zw5q1jxJKBb4cDuRXvksXL+tJ2e8VNIoD9PqZbIohMg2L2zI6IWlT1doBJHa1NUwdANhuVNQa5QhSQ","n":310000};
+let PHONES = {};
+const fmtPh = p => p.replace(/^(\d{4})(\d{3})(\d{3})$/,"$1-$2-$3");
+const unb64 = b => Uint8Array.from(atob(b), c=>c.charCodeAt(0));
+async function decrypt(pass){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.replace(/[\s-]/g,"").toLowerCase()), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:unb64(SECRET.s), iterations:SECRET.n, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(SECRET.i)}, key, unb64(SECRET.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lockUI(){ $("lock").hidden = !($("hideDone").checked && !Object.keys(PHONES).length); }
+async function tryUnlock(pass, silent){
+  try{
+    PHONES = await decrypt(pass);
+    localStorage.setItem("roll.pw", pass);
+    if(!silent) toast("🔓 已解鎖電話");
+    $("pwMsg").textContent = ""; lockUI(); if(BUSES.length) render();
+  }catch(e){
+    localStorage.removeItem("roll.pw");
+    if(!silent) $("pwMsg").textContent = "密碼不正確，請再試一次";
+  }
+}
+$("unlock").onclick = () => tryUnlock($("pw").value, false);
+$("pw").addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock($("pw").value, false); });
+if(!window.crypto || !crypto.subtle) $("pwMsg").textContent = "此瀏覽器不支援解鎖，請改用 Safari 或 Chrome 開啟";
+const savedPw = localStorage.getItem("roll.pw");
+if(savedPw) tryUnlock(savedPw, true);
 $("reset").onclick = () => {
   const { b, s } = roster();
   if(confirm(`確定清除「${b.id} 車・${s.name}」的點名紀錄？`)){ localStorage.removeItem(key()); render(); toast("已清除，重新點名"); }
