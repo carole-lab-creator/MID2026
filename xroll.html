@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a5c6b">
+<title>領隊點名｜Xpark 入場</title>
+<style>
+  :root{
+    --c:#1593a6; --cd:#0a5c6b; --bus:#2b6fd6; --self:#c2631f;
+    --ok:#17876a; --ok-soft:#e3f4ec; --ink:#1d2b3a; --muted:#64748b; --line:#e3e9ef; --bg:#ecf4f5;
+    --warn:#a15c00; --warn-soft:#fff0d1;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .wrap{max-width:520px;margin:0 auto}
+
+  .top{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--cd),var(--c));color:#fff;
+       padding:calc(10px + env(safe-area-inset-top)) 14px 12px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .row1 h1{margin:0;font-size:1.05rem;letter-spacing:.04em}
+  .row1 .time{font-size:.78rem;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px;font-weight:700}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .seg button{border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font:inherit;
+              padding:7px 4px;min-height:48px;line-height:1.2}
+  .seg button b{display:block;font-size:.9rem}
+  .seg button small{font-size:.72rem;opacity:.9}
+  .seg button.on{background:#fff;color:var(--cd)}
+  .count{display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px}
+  .count .big{font-size:2.1rem;font-weight:900;line-height:1}
+  .count .big small{font-size:1rem;font-weight:700;opacity:.85}
+  .count .sub{font-size:.82rem;text-align:right;opacity:.95}
+  .bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .25s}
+  .done{display:none;margin-top:8px;background:#fff;color:var(--ok);font-weight:800;border-radius:10px;padding:6px 10px;text-align:center}
+  .done.on{display:block}
+
+  .tix{margin:12px 14px 0;background:#fff;border-radius:14px;padding:10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .tix h2{margin:0 6px 6px;font-size:.8rem;color:var(--muted);font-weight:800}
+  .tix .g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+  .tix .g div{background:#f3f8f9;border-radius:10px;padding:6px 2px}
+  .tix .g b{display:block;font-size:1.05rem;color:var(--cd)}
+  .tix .g b small{font-size:.72rem;color:var(--muted);font-weight:700}
+  .tix .g span{font-size:.7rem;color:var(--muted);font-weight:700}
+
+  .search{margin:10px 14px 0;position:relative}
+  .search input{width:100%;font-size:16px;padding:11px 40px 11px 14px;border:1.5px solid var(--line);border-radius:12px;outline:none;background:#fff}
+  .search input:focus{border-color:var(--c)}
+  .search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:#e6eef0;color:var(--muted);
+                 width:28px;height:28px;border-radius:50%;font-size:.9rem;display:none}
+  .search.has button{display:block}
+  .tools{display:flex;gap:8px;margin:8px 14px 0}
+  .tools label{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:10px 12px;font-size:.88rem;font-weight:700;color:var(--cd)}
+  .tools input{width:20px;height:20px;accent-color:var(--cd)}
+  .hint{margin:8px 16px 0;font-size:.78rem;color:var(--muted)}
+
+  .list{margin:10px 14px 0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .sec{padding:7px 14px;font-size:.78rem;font-weight:800;background:#f6f8fa;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+  .sec:first-child{border-top:0}
+  .sec.bus{color:var(--bus)} .sec.self{color:var(--self)}
+  .p{display:flex;align-items:center;gap:12px;width:100%;background:#fff;text-align:left;user-select:none;
+     padding:11px 14px;border-top:1px solid var(--line);min-height:62px;cursor:pointer}
+  .box{flex:none;width:30px;height:30px;border-radius:9px;border:2.5px solid #b8c4d0;display:grid;place-items:center;
+       color:#fff;font-weight:900;font-size:1.1rem;transition:all .15s}
+  .p .l{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  .p .n{font-weight:700;font-size:1.05rem}
+  .tk{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  .tk span{font-size:.7rem;font-weight:800;border-radius:99px;padding:1px 7px;background:#eef3f5;color:#4b5b6b}
+  .tk span.s{background:#e8eefc;color:#2b4fa8} .tk span.e{background:#f3e8fb;color:#7a3aa6}
+  .tk span.c{background:#fff0d9;color:#a35a00} .tk span.i{background:#fde7ea;color:#b4233c}
+  .tk span.w{background:var(--warn-soft);color:var(--warn)}
+  .p .t{font-size:.75rem;color:var(--ok);font-weight:700;display:none}
+  .pax{flex:none;font-weight:800;background:#eef2f6;border-radius:10px;padding:5px 9px;min-width:50px;text-align:center}
+  .p.on{background:var(--ok-soft)}
+  .p.on .box{background:var(--ok);border-color:var(--ok)}
+  .p.on .box::after{content:"✓"}
+  .p.on .n{color:#2b5b48}
+  .p.on .t{display:block}
+  .p.on .pax{background:#cfeadc;color:var(--ok)}
+  .p.hl{box-shadow:inset 4px 0 0 var(--c)}
+  .hideDone .p.on{display:none}
+  .tel{display:none;margin-top:5px;background:#e3f2f4;color:var(--cd);font-weight:800;
+       font-size:.9rem;text-decoration:none;border-radius:10px;padding:5px 10px}
+  .hideDone .p:not(.on) .tel{display:inline-block}
+  .empty{padding:18px;text-align:center;color:var(--muted);font-size:.9rem}
+
+  .lock{margin:10px 14px 0;background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .lock[hidden]{display:none}
+  .lock p{margin:0 0 8px;font-size:.85rem;font-weight:700;color:var(--cd)}
+  .lock .f{display:flex;gap:8px}
+  .lock input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;outline:none}
+  .lock button{border:0;background:var(--cd);color:#fff;font:inherit;font-weight:800;border-radius:10px;padding:0 16px}
+  .lock .msg{font-size:.8rem;color:#b42318;margin-top:6px;min-height:1em}
+  .excl{margin:12px 14px 0;font-size:.8rem;color:var(--muted);background:#fff;border-radius:12px;padding:10px 12px}
+  .excl b{color:var(--ink)}
+
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+          padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .bottom .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+  .bottom button{border:0;border-radius:14px;min-height:50px;font:inherit;font-weight:800;font-size:.95rem}
+  .reset{background:#f1f4f7;color:#b42318}
+  .copy{background:linear-gradient(135deg,var(--c),var(--cd));color:#fff}
+  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+         background:rgba(20,30,45,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;
+         opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;white-space:nowrap}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="row1">
+      <h1>🎟️ Xpark 入場點名</h1>
+      <span class="time">10:00 入場</span>
+    </div>
+    <div class="seg" id="seg"></div>
+    <div class="count">
+      <div class="big" id="cnt">0<small> / 0 人</small></div>
+      <div class="sub" id="cntSub"></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="done" id="done">✅ 全員到齊，可以入場！</div>
+  </div>
+
+  <div class="tix">
+    <h2 id="tixTitle">已到票種（已到 / 應到）</h2>
+    <div class="g" id="tix"></div>
+  </div>
+
+  <div class="search" id="sbox">
+    <input id="q" type="search" placeholder="🔍 輸入英文名快速找人" autocomplete="off" autocapitalize="off">
+    <button id="qclr" aria-label="清除">✕</button>
+  </div>
+  <div class="tools">
+    <label><input type="checkbox" id="hideDone"> 只顯示未到</label>
+  </div>
+  <div class="lock" id="lock" hidden>
+    <p>🔒 輸入領隊密碼，即可在未到名單顯示電話</p>
+    <div class="f"><input id="pw" type="password" autocomplete="off" autocapitalize="off" placeholder="領隊密碼">
+      <button id="unlock">解鎖</button></div>
+    <div class="msg" id="pwMsg"></div>
+  </div>
+  <p class="hint">點一下名字＝已到，再點一次取消。勾選「只顯示未到」可看到未到者電話（點電話可直接撥打）。勾選紀錄只存在這支手機。</p>
+
+  <div class="list" id="list"></div>
+  <div class="excl" id="excl"></div>
+</div>
+
+<div class="bottom"><div class="in">
+  <button class="reset" id="reset">↺ 重新點名</button>
+  <button class="copy" id="copy">📋 複製未到名單</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 名單：["Name", 總人數, 18-64歲, 學生12-18, 年滿65歲, 孩童4-12, 未滿4] ===== */
+const GROUPS = [
+  { id:"bus", label:"🚌 搭乘遊覽車", short:"遊覽車", rows:[
+    ["Carole Yu",4,2,2,0,0,0],["Mina PH Lee",2,2,0,0,0,0],["Jimmy Yang",4,2,0,0,1,1],["Bert Hsu",1,1,0,0,0,0],
+    ["Janis Lee",1,1,0,0,0,0],["Joseph Chen",3,2,0,0,0,1],["Venlen Liu",2,1,0,0,1,0],["Austin Chung",2,1,0,0,1,0],
+    ["Luka Chang",1,1,0,0,0,0],["Diamo Cheng",1,1,0,0,0,0],["Muhiska Ramadhan",1,1,0,0,0,0],["Brian Tran",1,1,0,0,0,0],
+    ["Bright Ding",2,2,0,0,0,0],["ShanYing Pan",1,1,0,0,0,0],["Dennis Tsai",3,2,0,0,1,0],["Sam Shiu",2,2,0,0,0,0],
+    ["Alan Chou",1,1,0,0,0,0],["Arvin Liao",1,1,0,0,0,0],["Sanyo Shih",1,1,0,0,0,0],["Kilean Lee",3,2,0,0,1,0],
+    ["Wendy Hsieh",1,1,0,0,0,0],["Alejandro Chang",2,2,0,0,0,0],["Michael Huang",1,1,0,0,0,0],["Mohd Azim",1,1,0,0,0,0],
+    ["Ned Ku",2,1,0,0,1,0],["John Chu",2,2,0,0,0,0],["Hebe Tsai",2,1,1,0,0,0],["Monica Wu",4,3,1,0,0,0],
+    ["Benson Ho",1,1,0,0,0,0],["Karlie Wu",1,1,0,0,0,0],["Teresa Yu",2,1,1,0,0,0],["Josh Lin",1,1,0,0,0,0],
+    ["Wolf Wang",1,1,0,0,0,0] ]},
+  { id:"self", label:"🚗 自行前往", short:"自行前往", rows:[
+    ["Mason Chiu",4,4,0,0,0,0],["Patrick Hsu",1,1,0,0,0,0],["Jackson Lin",4,4,0,0,0,0],["Jenny Wang",2,2,0,0,0,0],
+    ["Jerry Hung",3,2,0,0,0,1],["Ivy Huang",2,2,0,0,0,0],["Louis HC Lin",2,2,0,0,0,0],["Vincent Chang",4,2,1,0,1,0],
+    ["Rex Chou",4,2,0,0,2,0],["Mike Ni",2,2,0,0,0,0],["Frank Cheng",2,2,0,0,0,0],["Clifford Lo",1,1,0,0,0,0],
+    ["Andrea Carolina",2,2,0,0,0,0],["Locus Fan",4,2,0,0,0,2],["Tom Lin",2,2,0,0,0,0],["Coby Mong",3,2,0,0,0,1],
+    ["Wynne Fang",1,1,0,0,0,0],["Alma Chen",2,2,0,0,0,0],["Corrine Feng",4,2,0,0,1,1],["Eric CY Li",3,2,0,0,1,0],
+    ["Richard Liu",1,1,0,0,0,0],["Chris Yan",1,1,0,0,0,0],["Carol Chiu",2,1,0,0,0,1],["Xavier Wang",2,2,0,0,0,0],
+    ["Pohsun Chen",3,2,0,0,0,1],["Jerry LJ Chen",4,2,0,0,2,0],["Grace Tien",5,2,0,0,2,1],["Jill Chen",4,3,0,0,0,1],
+    ["Kevin Huang",1,1,0,0,0,0],["Max KC Chen",2,2,0,0,0,0],["Michelle Chiu",3,2,0,0,0,1],["YunHan Wang",4,1,0,2,0,1],
+    ["Nora Hsu",4,2,0,0,1,1],["ChienChung Li",2,1,0,1,0,0],["Abbie Liu",2,2,0,0,0,0],["Bella Wang",2,2,0,0,0,0],
+    ["Jessie Dai",2,2,0,0,0,0],["Rainy Huang",4,2,0,0,1,1],["Summer Lu",3,2,0,0,1,0],["Pin Wu",5,2,0,2,0,1] ]}
+];
+/* 其他時段進出（不在本次點名內） */
+const OTHER = [["Ann Nguyen",2],["Gavin Yang",4]];
+/* ========================================== */
+
+const TIX = [{k:"a",i:2,name:"成人",full:"18-64歲"},{k:"s",i:3,name:"學生",full:"學生12-18"},{k:"e",i:4,name:"敬老",full:"年滿65歲"},
+             {k:"c",i:5,name:"孩童",full:"孩童4-12"},{k:"i",i:6,name:"幼兒",full:"未滿4歲"}];
+const KEY = "xroll.state";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const load = () => { try{ return JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ return {}; } };
+const save = st => localStorage.setItem(KEY, JSON.stringify(st));
+const hhmm = t => { const d=new Date(t); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+let filter = localStorage.getItem("xroll.filter") || "all";
+if(!["all","bus","self"].includes(filter)) filter = "all";
+
+const groups = () => filter==="all" ? GROUPS : GROUPS.filter(g=>g.id===filter);
+const rowsOf = () => groups().flatMap(g=>g.rows);
+const sumPax = rows => rows.reduce((t,r)=>t+r[1],0);
+
+function tkHtml(r){
+  let h = TIX.filter(t=>r[t.i]).map(t=>`<span class="${t.k}">${t.name} ${r[t.i]}</span>`).join("");
+  const s = TIX.reduce((t,x)=>t+(r[x.i]||0),0);
+  if(s!==r[1]) h += `<span class="w">⚠ 票種合計 ${s}，請現場確認</span>`;
+  return h;
+}
+
+function render(){
+  localStorage.setItem("xroll.filter", filter);
+  const st = load();
+  $("seg").innerHTML = [{id:"all",name:"全部",n:sumPax(GROUPS.flatMap(g=>g.rows))},...GROUPS.map(g=>({id:g.id,name:g.label,n:sumPax(g.rows)}))]
+    .map(x=>`<button data-f="${x.id}" class="${x.id===filter?"on":""}"><b>${x.name}</b><small>${x.n} 人</small></button>`).join("");
+  let html = "";
+  groups().forEach(g=>{
+    html += `<div class="sec ${g.id}"><span>${g.label}</span><span>${g.rows.length} 組 ${sumPax(g.rows)} 人</span></div>`;
+    g.rows.forEach(r=>{
+      const n = r[0], on = st[n], ph = PHONES[n];
+      html += `<div class="p ${on?"on":""}" data-n="${esc(n)}" role="button" tabindex="0">
+        <span class="box"></span>
+        <span class="l"><span class="n">${esc(n)}</span><span class="tk">${tkHtml(r)}</span>
+          <span class="t">${on?"✓ "+hhmm(on)+" 已到":""}</span>${ph?`<a class="tel" href="tel:${ph}">📞 ${fmtPh(ph)}</a>`:""}</span>
+        <span class="pax">${r[1]} 人</span></div>`;
+    });
+  });
+  $("list").innerHTML = html;
+  $("list").classList.toggle("hideDone", $("hideDone").checked);
+  $("excl").innerHTML = `其他時段進出（<b>不在本次點名</b>）：` + OTHER.map(r=>`${esc(r[0])}（${r[1]}人）`).join("、");
+  applySearch();
+  count(st);
+  lockUI();
+}
+
+function count(st){
+  const rows = rowsOf(), total = sumPax(rows), hereRows = rows.filter(r=>st[r[0]]), here = sumPax(hereRows);
+  $("cnt").innerHTML = `${here}<small> / ${total} 人</small>`;
+  $("cntSub").innerHTML = `已到 ${hereRows.length} / ${rows.length} 組<br>未到 ${total-here} 人`;
+  $("bar").style.width = total ? (here/total*100)+"%" : "0";
+  $("done").classList.toggle("on", total>0 && here===total);
+  $("tix").innerHTML = TIX.map(t=>{
+    const all = rows.reduce((s,r)=>s+(r[t.i]||0),0), got = hereRows.reduce((s,r)=>s+(r[t.i]||0),0);
+    return `<div><b>${got}<small>/${all}</small></b><span>${t.name}</span></div>`;
+  }).join("");
+}
+
+function applySearch(){
+  const v = $("q").value.trim().toLowerCase().replace(/\s+/g," ");
+  $("sbox").classList.toggle("has", !!v);
+  document.querySelectorAll("#list .p").forEach(p=>{
+    const hit = !v || p.dataset.n.toLowerCase().includes(v);
+    p.style.display = hit ? "" : "none";
+    p.classList.toggle("hl", !!v && hit);
+  });
+  document.querySelectorAll("#list .sec").forEach(s=>s.style.display = v ? "none" : "");
+  const old = $("list").querySelector(".empty"); if(old) old.remove();
+  if(v && ![...document.querySelectorAll("#list .p")].some(p=>p.style.display!=="none"))
+    $("list").insertAdjacentHTML("beforeend", `<div class="empty">找不到「${esc(v)}」</div>`);
+}
+
+document.addEventListener("click", e=>{
+  const f = e.target.closest("[data-f]"); if(f){ filter = f.dataset.f; render(); return; }
+  if(e.target.closest("a.tel")) return;
+  const p = e.target.closest(".p");
+  if(p){
+    const st = load(), n = p.dataset.n;
+    if(st[n]) delete st[n]; else st[n] = Date.now();
+    save(st);
+    if(navigator.vibrate) navigator.vibrate(15);
+    p.classList.toggle("on", !!st[n]);
+    p.querySelector(".t").textContent = st[n] ? "✓ "+hhmm(st[n])+" 已到" : "";
+    count(st);
+    if($("q").value && st[n]){ $("q").value = ""; applySearch(); }
+  }
+});
+$("q").addEventListener("input", applySearch);
+$("qclr").onclick = () => { $("q").value = ""; applySearch(); $("q").focus(); };
+$("hideDone").onchange = () => { $("list").classList.toggle("hideDone", $("hideDone").checked); lockUI(); };
+
+/* ===== 電話（加密，需領隊密碼解鎖；與遊覽車點名頁共用密碼） ===== */
+const SECRET = {"s":"+KPRcOMh8IW134Zv3NK+ow==","i":"WhCDp8djB+rtfgxv","c":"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","n":310000};
+let PHONES = {};
+const fmtPh = p => p.replace(/^(\d{4})(\d{3})(\d{3})$/,"$1-$2-$3");
+const unb64 = b => Uint8Array.from(atob(b), c=>c.charCodeAt(0));
+async function decrypt(pass){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.replace(/[\s-]/g,"").toLowerCase()), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:unb64(SECRET.s), iterations:SECRET.n, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(SECRET.i)}, key, unb64(SECRET.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lockUI(){ $("lock").hidden = !($("hideDone").checked && !Object.keys(PHONES).length); }
+async function tryUnlock(pass, silent){
+  try{
+    PHONES = await decrypt(pass);
+    localStorage.setItem("roll.pw", pass);
+    if(!silent) toast("🔓 已解鎖電話");
+    $("pwMsg").textContent = ""; render();
+  }catch(e){
+    localStorage.removeItem("roll.pw");
+    if(!silent) $("pwMsg").textContent = "密碼不正確，請再試一次";
+  }
+}
+$("unlock").onclick = () => tryUnlock($("pw").value, false);
+$("pw").addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock($("pw").value, false); });
+if(!window.crypto || !crypto.subtle) $("pwMsg").textContent = "此瀏覽器不支援解鎖，請改用 Safari 或 Chrome 開啟";
+
+$("reset").onclick = () => {
+  if(confirm("確定清除 Xpark 入場的全部點名紀錄？")){ localStorage.removeItem(KEY); render(); toast("已清除，重新點名"); }
+};
+$("copy").onclick = async () => {
+  const st = load(), rows = rowsOf(), miss = rows.filter(r=>!st[r[0]]);
+  const total = sumPax(rows), here = sumPax(rows.filter(r=>st[r[0]]));
+  const lbl = filter==="all" ? "" : "・" + GROUPS.find(g=>g.id===filter).short;
+  const txt = `【Xpark 入場點名${lbl} ${hhmm(Date.now())}】\n已到 ${here}/${total} 人\n` +
+    (miss.length ? `未到 ${miss.length} 組 ${total-here} 人：\n` + miss.map(r=>`・${r[0]}（${r[1]}人）`).join("\n") : "✅ 全員到齊");
+  try{ await navigator.clipboard.writeText(txt); toast("已複製，可貼到 LINE 群組"); }
+  catch(e){ prompt("請長按複製：", txt); }
+};
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1800); }
+
+render();
+const savedPw = localStorage.getItem("roll.pw");
+if(savedPw) tryUnlock(savedPw, true);
+</script>
+</body>
+</html>
