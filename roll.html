@@ -59,7 +59,7 @@
   .p .n{font-weight:700;font-size:1.05rem}
   .p .t{font-size:.75rem;color:var(--ok);font-weight:700;display:none}
   .chip{display:inline-block;font-size:.7rem;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-  .chip.noreturn{background:var(--warn-soft);color:var(--warn)} .chip.join{background:var(--join-soft);color:var(--join)}
+  .chip.noreturn{background:var(--warn-soft);color:var(--warn)} .chip.join{background:var(--join-soft);color:var(--join)} .chip.back{background:#e6edfb;color:#2b4fa8}
   .pax{flex:none;font-weight:800;background:#eef2f6;border-radius:10px;padding:5px 9px;min-width:50px;text-align:center}
   .p.on{background:var(--ok-soft)}
   .p.on .box{background:var(--ok);border-color:var(--ok)}
@@ -150,12 +150,13 @@ const hhmm = t => { const d=new Date(t); return String(d.getHours()).padStart(2,
 
 function roster(){
   const b = BUSES.find(x=>x.id===bus); const s = STAGES.find(x=>x.id===stage);
-  const m = b.members.map(r=>({r,type:"m"})), j = b.joiners.map(r=>({r,type:"j"}));
+  const isBack = r => (r[2]||"").includes("台茂 →");
+  const m = b.members.map(r=>({r,type:"m"})), j = b.joiners.filter(r=>!isBack(r)).map(r=>({r,type:"j"})), k = b.joiners.filter(isBack).map(r=>({r,type:"k"}));
   let list, excluded = [];
-  if(s.who==="members"){ list = m; excluded = j.map(x=>x.r); }
-  else if(s.who==="members+joiners"){ list = [...m, ...j]; }
+  if(s.who==="members"){ list = m; excluded = [...j, ...k].map(x=>x.r); }
+  else if(s.who==="members+joiners"){ list = [...m, ...j]; excluded = k.map(x=>x.r); }
   else { // 回程：排除「回程不搭車」及只搭 Xpark→台茂 的人
-    list = []; [...m, ...j].forEach(x=>{ if(x.type==="j" || (x.r[2]||"").includes("回程不搭車")) excluded.push(x.r); else list.push(x); });
+    list = []; [...m, ...j, ...k].forEach(x=>{ if(x.type==="j" || (x.r[2]||"").includes("回程不搭車")) excluded.push(x.r); else list.push(x); });
   }
   return { b, s, list, excluded };
 }
@@ -168,9 +169,9 @@ function render(){
   const { s, list, excluded } = roster(); const st = load();
   let html = "", lastType = null;
   list.forEach(x=>{
-    if(x.type!==lastType){ html += `<div class="sec">${x.type==="m"?"車上名單":"Xpark 上車（往台茂）"}</div>`; lastType = x.type; }
+    if(x.type!==lastType){ html += `<div class="sec">${x.type==="m"?"車上名單":x.type==="k"?"台茂上車（回程）":"Xpark 上車（往台茂）"}</div>`; lastType = x.type; }
     const n = x.r[0], on = st[n];
-    const note = x.r[2] ? `<span class="chip ${x.r[2].includes("回程")?"noreturn":"join"}">${esc(x.r[2])}</span>` : "";
+    const note = x.r[2] ? `<span class="chip ${x.r[2].includes("不搭車")?"noreturn":x.r[2].includes("台茂 →")?"back":"join"}">${esc(x.r[2])}</span>` : "";
     const ph = PHONES[n];
     html += `<div class="p ${on?"on":""}" data-n="${esc(n)}" role="button" tabindex="0">
       <span class="box"></span>
@@ -215,7 +216,7 @@ document.addEventListener("click", e=>{
 $("hideDone").onchange = () => { $("list").classList.toggle("hideDone", $("hideDone").checked); lockUI(); };
 
 /* ===== 電話（加密，需領隊密碼解鎖） ===== */
-const SECRET = {"s":"E5JMJroNr6xRl4dZXLj6wQ==","i":"+ZnV2kK/yYZn5nrx","c":"XK2eUIltp3whjAWT55vL3BW3pLipVwWBkXOtiKSbmFHjfhsbzBs+iDYmE9K1FEA9mB5MRizggDaY1xkX8muRacYAA0AWKbXah8io5PxzTbX+kcCdA4G/KPnKfctEZ9L61iNzuRXCS9NYNFY3h5g0qgxCQZ4Wp5qa30iFHy4i3fFQ8PabdOrKYetmPv9ceSq1PLl30EUhjRR9kUkoFHL6DiPp8Y2keLnN91rpV1yqDPKrWp+cjAYjv/SQVIUPH5Av9RLxNBU/0w4/Aip2anoL3DC8qhWEd9vaJLpronxa+BnmkSe5X0uJX1eZ148I+1QBVO9NvEjqsEMY5/ZKgnnX9XnpyA22cTHcbYKh/P8t4ip8U2Q2tZR5sDg3MvtU2mEeriugjqaoLNAX/3dOumJmOwEGhz67mgXD0K8JwnCzsJk2KrBced2r4sU1t0dtF7kbwMVi2Q7zc3AtsMr88V23mFYeCCTP4+41QgNJTkaS8WDL0ABZPsgRmkREzUzcjVLS05faH4V46kI1oUDazCaeQfbEFLO5OKrvdvsmFeUcmV4jZm8p1Jhuossy0xRh5dXcj9dVrDFcfvLswJpgiySPjlv7H6+IEYIMuDRVyNwM4bra0IWVGWuZUwU5uCtVsrIWL29dLFv3sJrDyJI3q3NgeTXh5Nlw5SLLNQLGkmCFFCPpsIhNkY+Y/xfSa18isL87nPAFIa/TPiR86Nl9a/T+UrbDqLFojYaizirEC52A5YND+WdZib/1jJZuv84Ub7z7LXOOB6gHcl9lZ9QF8PtGOzBBU2eKgu9PN+fvPVX19PNdaeYpvkuXeJv67du9QaQOy2ix5vikEKMJJKKFQLV1PbHv/6oQhHbRZ15Zihx5joVNSZR59b4QYx6xBb/jH2g+5WLHOoidw050pHpVNq5HYR/8+6LM0bD/N2w5G+yMo4G1fObIx05U7l5Mi468GcgxJfe8jY9xVsHGLFPKQ7kf1RNQ5MRpHJLZ6EnIjTWSb3axnfrFW5lkIqTrSYxDL4qMmKAVhq6j1gPmleIs1x2116bP9eR+uwZOcxkFG3z7dXXdR2+jO9AoKbqbqWZdrceZEUBJHvhCcRsMc8t31kzvotG53ZPp/nWfLwTPFF5o8OyfMuEa3gRTEXIi4HS4Zfnj3mvjtMGgliNfTOJF1G0L16VAZIeTrq0VY0e2p2DRx/jJpT0VhxrEFBh167QNUgNNcroEtuUie2sFymxH7+Zw5q1jxJKBb4cDuRXvksXL+tJ2e8VNIoD9PqZbIohMg2L2zI6IWlT1doBJHa1NUwdANhuVNQa5QhSQ","n":310000};
+const SECRET = {"s":"+KPRcOMh8IW134Zv3NK+ow==","i":"WhCDp8djB+rtfgxv","c":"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","n":310000};
 let PHONES = {};
 const fmtPh = p => p.replace(/^(\d{4})(\d{3})(\d{3})$/,"$1-$2-$3");
 const unb64 = b => Uint8Array.from(atob(b), c=>c.charCodeAt(0));

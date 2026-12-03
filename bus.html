@@ -77,6 +77,7 @@
              padding:2px 9px;border-radius:999px}
   .chip.noreturn{background:var(--warn-soft);color:var(--warn)}
   .chip.join{background:var(--join-soft);color:var(--join)}
+  .chip.back{background:#e6edfb;color:#2b4fa8}
   .row .pax{flex:none;min-width:52px;text-align:center;font-weight:700;font-size:.95rem;
             background:#f1f4f7;border-radius:10px;padding:5px 8px}
   .row.hit{background:#fff6a8}
@@ -114,7 +115,8 @@
 
   <div class="legend">
     <span class="chip noreturn">回程不搭車</span>去程搭乘，回程自行離開<br>
-    <span class="chip join">Xpark → 台茂</span>僅搭乘 Xpark 至台茂路段
+    <span class="chip join">Xpark → 台茂</span>僅搭乘 Xpark 至台茂路段<br>
+    <span class="chip back">台茂 → 新竹</span>僅搭乘回程（台茂上車）
   </div>
   <footer>如名單有誤，請洽活動承辦人</footer>
 </div>
@@ -127,9 +129,9 @@ const BUSES = [
       ["Carole Yu",4],["Mina PH Lee",2],["Jimmy Yang",4],["Bert Hsu",1],
       ["Hebe Tsai",2],["Monica Wu",4],["Benson Ho",1],["Karlie Wu",1],
       ["Teresa Yu",2],["Josh Lin",1],["Wolf Wang",1],["Dennis Tsai",3],["Diamo Cheng",1],
-      ["Michael Huang",1,"回程不搭車"],["John Chu",2,"回程不搭車"]
+      ["John Chu",2,"回程不搭車"]
     ],
-    joiners:[["Max KC Chen",2,"Xpark → 台茂"],["Patrick Hsu",1,"Xpark → 台茂"]] },
+    joiners:[["Max KC Chen",2,"Xpark → 台茂"],["Patrick Hsu",1,"Xpark → 台茂"],["Wynne Fang",1,"台茂 → 新竹"]] },
   { id:"B", name:"B 車",
     members:[
       ["Janis Lee",1],["Joseph Chen",3],["Venlen Liu",2],["Austin Chung",2],
@@ -144,7 +146,7 @@ const BUSES = [
 
 const sum = a => a.reduce((s,r)=>s+r[1],0);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const chip = n => !n ? "" : `<div><span class="chip ${n.includes("回程")?"noreturn":"join"}">${esc(n)}</span></div>`;
+const chip = n => !n ? "" : `<div><span class="chip ${n.includes("不搭車")?"noreturn":n.includes("台茂 →")?"back":"join"}">${esc(n)}</span></div>`;
 
 const tabsEl = document.getElementById("tabs"), panelsEl = document.getElementById("panels");
 const ALL = [];
